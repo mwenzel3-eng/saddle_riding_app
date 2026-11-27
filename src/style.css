@@ -80,7 +80,11 @@
 .season-points-row{display:flex;justify-content:space-between;gap:10px;align-items:baseline;overflow-wrap:anywhere}
 .season-points-row> :last-child{flex-shrink:0}
 @media(max-width:960px){.trophy-season-layout{grid-template-columns:minmax(0,1fr)}.season-points{grid-row:1}}
-.brand-wordmark,.brand-monogram,.hero-wordmark{display:block;height:auto;background:#fbf4e4;border-radius:6px}
+.brand-wordmark,.brand-monogram{display:block;height:auto;background:#fbf4e4;border-radius:6px}
+.brand-wordmark{position:relative}
+.brand-wordmark img{display:block;width:100%;height:auto}
+.brand-school{position:absolute;left:0;right:0;bottom:3%;color:#173b32;font:600 8px/1 system-ui,sans-serif;letter-spacing:.27em;text-align:center;text-transform:uppercase}
+.hero-wordmark .brand-school{font-size:clamp(8px,1.2vw,11px)}
 .sidebar .brand-wordmark{width:100%;max-width:210px}
 .auth-card .brand-wordmark{width:clamp(130px,45vw,200px)}
 .auth-card .brand-monogram{width:48px}

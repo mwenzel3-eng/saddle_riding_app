@@ -12,7 +12,7 @@ In the Saddle School Supabase dashboard, open **Edge Functions → Secrets**, an
 
 Deploy the web app with the normal build/deploy process, then sign in and request a critique. Confirm a real riding clip produces timestamped observations. If the key is missing, the UI displays an explicit setup message.
 
-The handler limits request size, frame count, output tokens, and duration. Each invited user gets five attempts per UTC day with a one-minute cooldown. These limits are enforced atomically in Postgres across devices and Edge Function instances. A valid request reserves one credit before calling OpenAI; provider failures and timeouts still consume that credit. Missing API configuration, invalid frames and denied requests do not consume credits. If the quota database is unavailable, the function does not call OpenAI. Configure provider project spend/rate limits before wider use; API requests incur usage charges. Critique text, the feedback question, clip name, optional ride ID, model and date are stored in `public.saddle_critiques`. Sampled images are not retained in history. Private database tables track the current usage day, count and last request per user, plus owner-managed settings. Requests use `store: false`; OpenAI's API data policies still apply.
+The handler limits request size, frame count, output tokens, and duration. Each invited user gets two attempts per UTC day with a one-minute cooldown. These limits are enforced atomically in Postgres across devices and Edge Function instances. A valid request reserves one credit before calling OpenAI; provider failures and timeouts still consume that credit. Missing API configuration, invalid frames and denied requests do not consume credits. If the quota database is unavailable, the function does not call OpenAI. Configure provider project spend/rate limits before wider use; API requests incur usage charges. Critique text, the feedback question, clip name, optional ride ID, model and date are stored in `public.saddle_critiques`. Sampled images are not retained in history. Private database tables track the current usage day, count and last request per user, plus owner-managed settings. Requests use `store: false`; OpenAI's API data policies still apply.
 
 This is sampled-frame feedback, not continuous motion analysis. It can miss events between frames and cannot establish soundness, saddle fit, or official scores.
 
@@ -20,13 +20,13 @@ References: https://developers.openai.com/api/docs/guides/images-vision and http
 
 ## Durable quota installation and settings
 
-Migration `20261028180322_durable_video_critique_limits` has been applied to Saddle School, and the updated function is deployed. For another installation, apply `supabase/migrations/20261028180322_durable_video_critique_limits.sql` once after the base schema and before deploying the function. It creates private, RLS-enabled tables with no browser access, and a service-role-only RPC (`saddle_critique_quota`). The Edge Function always passes the user ID obtained from JWT verification, never from the request body. Users cannot reset or increase their own allowance.
+Migration `20261028180322_durable_video_critique_limits` has been applied to Saddle School, and the updated function is deployed. For another installation, apply `supabase/migrations/20261028180322_durable_video_critique_limits.sql` once after the base schema and before deploying the function. Apply the later `two_daily_video_critiques` migration to set the two-attempt allowance. The base quota migration creates private, RLS-enabled tables with no browser access, and a service-role-only RPC (`saddle_critique_quota`). The Edge Function always passes the user ID obtained from JWT verification, never from the request body. Users cannot reset or increase their own allowance.
 
 The owner can change limits in the SQL editor:
 
 ```sql
 update saddle_private.critique_settings
-set daily_limit = 5, cooldown_seconds = 60
+set daily_limit = 2, cooldown_seconds = 60
 where singleton = true;
 ```
 
