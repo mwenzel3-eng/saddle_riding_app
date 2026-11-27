@@ -21,6 +21,8 @@ test('public community, private trophies and verified decorations enforce author
  await db.exec(await readFile(new URL('../supabase/migrations/20261028213324_saddle_up_full_feature_backups.sql',import.meta.url),'utf8'));
  await db.exec(await readFile(new URL('../supabase/migrations/20261028221528_rider_pictures_avatars_horse_charms.sql',import.meta.url),'utf8'));
  await db.exec(await readFile(new URL('../supabase/migrations/20261028223433_english_western_arabian_avatar_wardrobe.sql',import.meta.url),'utf8'));
+ await db.exec(await readFile(new URL('../supabase/migrations/20261125172636_show_result_season_points.sql',import.meta.url),'utf8'));
+ await db.exec(await readFile(new URL('../supabase/migrations/20261125195729_rider_account_deletion.sql',import.meta.url),'utf8'));
  await db.exec(`insert into auth.users(id,email) values('${B}','rider@example.test'),('${C}','third@example.test');`);
  assert.equal((await db.query('select count(*) from public.saddle_members')).rows[0].count,3);
  assert.equal((await db.query("select count(*) from public.saddle_decor_catalog where kind='avatar'")).rows[0].count,20);
@@ -44,6 +46,10 @@ test('public community, private trophies and verified decorations enforce author
   await assert.rejects(()=>db.query('insert into public.saddle_posts(user_id,body) values($1,$2)',[C,'Forged']),/row-level security/);
   await assert.rejects(()=>db.query('insert into public.saddle_posts(user_id,body,hidden) values($1,$2,false)',[B,'Override']),/permission denied/);
   await db.query("insert into public.saddle_show_results(user_id,horse_id,show_name,show_date,class_name,ribbon,\"placing\") values($1,'horse-b','Spring Show','2026-01-01','Intro','Blue',1)",[B]);
+  assert.deepEqual((await db.query('select season, points from public.saddle_show_results')).rows,[{season:'',points:null}]);
+  await assert.rejects(()=>db.query('update public.saddle_show_results set points=2'),/saddle_show_points_require_season/);
+  await db.query("update public.saddle_show_results set season='2025-2026', points=2.5");
+  assert.equal(Number((await db.query('select points from public.saddle_show_results')).rows[0].points),2.5);
   await assert.rejects(()=>db.query("insert into public.saddle_show_results(user_id,horse_id,show_name,show_date,class_name) values($1,'horse-a','Forged','2026-01-01','Intro')",[B]),/own stable/);
   await db.query("insert into public.saddle_horse_decor(user_id,horse_id,story,stickers) values($1,'horse-b','Our story','[{\"item_id\":\"heart\",\"x\":30,\"y\":60}]')",[B]);
   await assert.rejects(()=>db.query("update public.saddle_horse_decor set wallpaper_id='heritage' where user_id=$1",[B]),/not unlocked/);
@@ -116,5 +122,13 @@ test('public community, private trophies and verified decorations enforce author
   assert.deepEqual((await db.query('select snapshot from public.saddle_horse_pages')).rows[0].snapshot.decor.charms,['charm-moon']);
  });
  await db.exec('set role anon');await assert.rejects(()=>db.query('select * from public.saddle_profiles'),/permission denied/);await db.exec('reset role');
+ // Auth deletion clears the rider's live records and leaves other accounts intact.
+ await db.query('delete from auth.users where id=$1',[B]);
+ for(const table of ['saddle_members','saddle_documents','saddle_versions','saddle_profiles','saddle_rider_pictures','saddle_horse_pages','saddle_show_results','saddle_horse_decor','saddle_entitlements','saddle_posts','saddle_comments','saddle_reports']){
+  assert.equal((await db.query(`select count(*) from public.${table} where user_id=$1`,[B])).rows[0].count,0,table);
+ }
+ assert.equal((await db.query('select count(*) from public.saddle_connections where requester=$1 or recipient=$1',[B])).rows[0].count,0);
+ assert.equal((await db.query('select count(*) from public.saddle_documents where user_id=$1',[A])).rows[0].count,1);
+ assert.equal((await db.query("select user_id from saddle_private.decor_receipts where transaction_id='stripe:moon'")).rows[0].user_id,null);
  }finally{await db.close();}
 });

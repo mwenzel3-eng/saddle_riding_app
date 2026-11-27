@@ -1,0 +1,24 @@
+:root {
+  color-scheme: light dark;
+  font-family: system-ui, sans-serif;
+  line-height: 1.65;
+}
+body { margin: 0; }
+main { max-width: 44rem; margin: auto; padding: 2rem 1.25rem 4rem; }
+nav { display: flex; flex-wrap: wrap; gap: 1rem; }
+h1, h2 { line-height: 1.2; }
+h2 { margin-top: 2rem; font-size: 1.2rem; }
+#support-contact { max-width: 36rem; }
+#support-contact label { display: block; font-weight: 600; margin: 0.75rem 0 0.25rem; }
+#support-contact input, #support-contact textarea {
+  box-sizing: border-box;
+  display: block;
+  width: 100%;
+  padding: 0.6rem;
+  border: 1px solid GrayText;
+  border-radius: 0.35rem;
+  font: inherit;
+}
+#support-contact textarea { resize: vertical; }
+#support-contact p { margin: 0.35rem 0 0.75rem; font-size: 0.9rem; }
+#support-contact button { padding: 0.5rem 0.85rem; font: inherit; }

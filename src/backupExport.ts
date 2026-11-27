@@ -2,9 +2,12 @@ import {Capacitor} from '@capacitor/core';
 import {Filesystem,Directory,Encoding} from '@capacitor/filesystem';
 import {Share} from '@capacitor/share';
 export async function exportBackup(text:string,filename:string):Promise<'shared'|'downloaded'> {
+ return shareJson(text,filename,'Saddle School records backup','Save your records backup');
+}
+export async function shareJson(text:string,filename:string,title:string,dialogTitle:string):Promise<'shared'|'downloaded'> {
  if(Capacitor.isNativePlatform()){
   const saved=await Filesystem.writeFile({path:filename,data:text,directory:Directory.Cache,encoding:Encoding.UTF8});
-  try{await Share.share({title:'Saddle School records backup',files:[saved.uri],dialogTitle:'Save your records backup'});}
+  try{await Share.share({title,files:[saved.uri],dialogTitle});}
   finally{await Filesystem.deleteFile({path:filename,directory:Directory.Cache}).catch(()=>{});}
   return 'shared';
  }

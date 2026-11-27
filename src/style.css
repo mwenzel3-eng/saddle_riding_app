@@ -70,3 +70,18 @@
 .headline-horseshoe{display:inline-block;width:.62em;height:.69em;vertical-align:-.025em;margin-right:.025em;overflow:visible}
 
 .headline-ribbon{display:inline-block;width:.64em;height:.88em;vertical-align:-.16em;margin-left:.06em;filter:drop-shadow(0 2px 2px #0b241930)}
+
+.trophy-season-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(230px,285px);gap:22px;align-items:start}
+.trophy-season-layout .trophy-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr))}
+.season-points h3,.season-points h4{margin:0}
+.season-points section{border-top:1px solid var(--border);margin-top:14px;padding-top:14px}
+.season-points ul{list-style:none;margin:8px 0 0;padding:0}
+.season-points li{padding:8px 0}
+.season-points-row{display:flex;justify-content:space-between;gap:10px;align-items:baseline;overflow-wrap:anywhere}
+.season-points-row> :last-child{flex-shrink:0}
+@media(max-width:960px){.trophy-season-layout{grid-template-columns:minmax(0,1fr)}.season-points{grid-row:1}}
+.brand-wordmark,.brand-monogram,.hero-wordmark{display:block;height:auto;background:#fbf4e4;border-radius:6px}
+.sidebar .brand-wordmark{width:100%;max-width:210px}
+.auth-card .brand-wordmark{width:clamp(130px,45vw,200px)}
+.auth-card .brand-monogram{width:48px}
+.hero-wordmark{width:min(100%,390px);margin-bottom:.3em}
