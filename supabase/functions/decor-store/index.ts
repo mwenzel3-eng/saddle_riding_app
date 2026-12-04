@@ -9,9 +9,11 @@ Deno.serve(async req=>{
  const priceFor=(item:string)=>Deno.env.get(products[item]?.priceEnv||'');
  if(body.action==='status'){
   const items:Record<string,{webPrice?:string;appleReady:boolean}>={};
+  const appleAppId=Number(Deno.env.get('APPLE_APP_ID'));
+  const appleReady=Number.isSafeInteger(appleAppId)&&appleAppId>0;
   for(const [id,p] of Object.entries(products)){
-   items[id]={appleReady:!!Deno.env.get('APPLE_APP_ID')};
-   if(Deno.env.get('STRIPE_SECRET_KEY')&&Deno.env.get('STRIPE_WEBHOOK_SECRET')&&Deno.env.get('STORE_RETURN_URL')&&Deno.env.get(p.priceEnv)){
+   items[id]={appleReady};
+   if(body.platform!=='ios'&&Deno.env.get('STRIPE_SECRET_KEY')&&Deno.env.get('STRIPE_WEBHOOK_SECRET')&&Deno.env.get('STORE_RETURN_URL')&&Deno.env.get(p.priceEnv)){
     const price=await stripe(`prices/${encodeURIComponent(Deno.env.get(p.priceEnv)!)}`);
     if(price.active&&price.type==='one_time'&&price.currency==='usd'&&price.unit_amount===99)items[id].webPrice=new Intl.NumberFormat('en-US',{style:'currency',currency:price.currency}).format(price.unit_amount/(new Set(['jpy','krw','vnd','clp','xaf','xof','xpf','gnf','rwf','vuv','bif','djf','kmf','pyg','mga']).has(price.currency)?1:100));
    }

@@ -7,6 +7,12 @@ const key = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY || '';
 function isPublicKey(value:string){if(value.startsWith('sb_publishable_'))return true;try{return JSON.parse(atob(value.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))).role==='anon';}catch{return false;}}
 export const configurationError = !url || !key ? 'Cloud storage is not configured. Add the Supabase URL and publishable key in Render, then redeploy.' : !/^https:\/\/[a-z0-9-]+\.supabase\.co\/?$/.test(url) || !isPublicKey(key) ? 'Check the Supabase project URL and publishable key. Never use a secret or service-role key in the app.' : '';
 export const cloud = configurationError ? null : createClient(url,key,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
+export function createRecoveryClient() {
+ if(configurationError)throw new Error(configurationError);
+ return createClient(url,key,{auth:{
+  storageKey:'saddle-password-recovery',persistSession:false,autoRefreshToken:false,detectSessionInUrl:false,
+ }});
+}
 let revision: number | null = null;
 let account: string | null = null;
 async function identity() {
